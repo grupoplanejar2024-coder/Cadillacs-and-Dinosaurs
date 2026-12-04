@@ -1,526 +1,114 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cadillacs & Dinosaurs - Arcade Web</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kubo Touch — Página do Jogo</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #111;
-      color: #fff;
-      font-family: 'Courier New', Courier, monospace;
+      background: #0f1117;
+      color: #f4f6fb;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-    }
-    #game-container {
-      position: relative;
-      border: 4px solid #f5a623;
-      box-shadow: 0 0 25px rgba(245, 166, 35, 0.5);
-      background: #000;
-    }
-    canvas {
-      display: block;
-    }
-    #hud {
-      position: absolute;
-      top: 10px;
-      left: 15px;
-      right: 15px;
-      display: flex;
       justify-content: space-between;
-      font-size: 18px;
-      font-weight: bold;
-      text-shadow: 2px 2px 0 #000;
-      pointer-events: none;
+      padding: 16px;
+      gap: 16px;
     }
-    .bar-bg {
-      width: 200px;
-      height: 18px;
-      background: #500;
-      border: 2px solid #fff;
-      margin-top: 4px;
-    }
-    .bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #ff9800, #ffeb3b);
+    header {
       width: 100%;
-      transition: width 0.1s;
-    }
-    #overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      max-width: 900px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .game-stage {
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border: 1px solid #262b3d;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 20px;
-    }
-    h1 {
-      font-size: 38px;
-      color: #ffeb3b;
-      text-shadow: 3px 3px 0 #d32f2f;
-      margin-bottom: 10px;
-      letter-spacing: 2px;
-    }
-    p {
-      margin-bottom: 15px;
-      color: #ddd;
-      max-width: 500px;
-    }
-    button {
-      background: #d32f2f;
-      color: #fff;
-      border: 3px solid #ffeb3b;
-      padding: 12px 30px;
-      font-size: 20px;
-      font-family: inherit;
-      font-weight: bold;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-    button:hover {
-      background: #f44336;
+      touch-action: none;
     }
     .controls {
-      margin-top: 12px;
-      font-size: 14px;
-      color: #aaa;
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
     }
+    button {
+      background: #22273a;
+      color: #fff;
+      border: 1px solid #373f5e;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.98); }
   </style>
 </head>
 <body>
+  <header>
+    <h1>Título do Jogo</h1>
+    <button id="btn-fullscreen" type="button">Ecrã inteiro</button>
+  </header>
 
-  <div id="game-container">
-    <div id="hud">
-      <div>
-        <div>JACK TENREC</div>
-        <div class="bar-bg"><div id="hp-bar" class="bar-fill"></div></div>
-      </div>
-      <div style="text-align: center;">
-        <div>FASE <span id="wave-num">1</span></div>
-        <div id="go-arrow" style="color: #ffeb3b; display: none;">AVANÇAR &rarr;</div>
-      </div>
-      <div style="text-align: right;">
-        <div>PONTOS: <span id="score">0</span></div>
-      </div>
+  <main class="game-stage" id="game-container">
+    <!-- Ligue aqui o canvas ou o contentor do seu motor/emulador web -->
+    <p id="status-msg">Aguardando ligação do motor/arquivos do jogo...</p>
+  </main>
+
+  <section class="controls" aria-label="Controlos">
+    <div>
+      <button type="button" data-key="ArrowLeft">◀</button>
+      <button type="button" data-key="ArrowRight">▶</button>
+      <button type="button" data-key="ArrowUp">▲</button>
+      <button type="button" data-key="ArrowDown">▼</button>
     </div>
-
-    <canvas id="game" width="800" height="450"></canvas>
-
-    <div id="overlay">
-      <h1 id="overlay-title">CADILLACS & DINOSAURS</h1>
-      <p id="overlay-desc">Derrota os caçadores furtivos e os dinossauros selvagens para proteger a cidade!</p>
-      <button id="start-btn">INSERT COIN / JOGAR</button>
+    <div>
+      <button type="button" data-key="KeyZ">A</button>
+      <button type="button" data-key="KeyX">B</button>
+      <button type="button" data-key="Enter">Start</button>
     </div>
-  </div>
-
-  <div class="controls">
-    Mover: <strong>Setas / WASD</strong> | Atacar: <strong>Z / J</strong> | Saltar: <strong>X / K</strong> | Especial (Consome Vida): <strong>C / L</strong>
-  </div>
+  </section>
 
   <script>
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-    const hpBar = document.getElementById('hp-bar');
-    const scoreEl = document.getElementById('score');
-    const waveEl = document.getElementById('wave-num');
-    const goArrow = document.getElementById('go-arrow');
-    const overlay = document.getElementById('overlay');
-    const overlayTitle = document.getElementById('overlay-title');
-    const overlayDesc = document.getElementById('overlay-desc');
-    const startBtn = document.getElementById('start-btn');
+    const stage = document.getElementById('game-container');
+    const btnFs = document.getElementById('btn-fullscreen');
 
-    const keys = {};
-    window.addEventListener('keydown', e => keys[e.code] = true);
-    window.addEventListener('keyup', e => keys[e.code] = false);
-
-    let gameRunning = false;
-    let score = 0;
-    let wave = 1;
-    let cameraX = 0;
-    let enemies = [];
-    let items = [];
-    let particles = [];
-
-    const GROUND_MIN_Y = 260;
-    const GROUND_MAX_Y = 430;
-
-    class Entity {
-      constructor(x, y, w, h, hp, speed, color) {
-        this.x = x;
-        this.y = y;
-        this.z = 0;
-        this.vz = 0;
-        this.w = w;
-        this.h = h;
-        this.hp = hp;
-        this.maxHp = hp;
-        this.speed = speed;
-        this.color = color;
-        this.facing = 1;
-        this.attackTimer = 0;
-        this.hitCooldown = 0;
-      }
-
-      updatePhysics() {
-        if (this.z > 0 || this.vz !== 0) {
-          this.z += this.vz;
-          this.vz -= 0.65;
-          if (this.z <= 0) {
-            this.z = 0;
-            this.vz = 0;
-          }
-        }
-        if (this.attackTimer > 0) this.attackTimer--;
-        if (this.hitCooldown > 0) this.hitCooldown--;
-      }
-
-      drawShadow() {
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.beginPath();
-        ctx.ellipse(this.x - cameraX, this.y, this.w * 0.5, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    class Player extends Entity {
-      constructor() {
-        super(120, 340, 44, 86, 100, 4, '#2196f3');
-      }
-
-      update() {
-        this.updatePhysics();
-
-        let dx = 0, dy = 0;
-        if (keys['ArrowLeft'] || keys['KeyA']) { dx = -1; this.facing = -1; }
-        if (keys['ArrowRight'] || keys['KeyD']) { dx = 1; this.facing = 1; }
-        if (keys['ArrowUp'] || keys['KeyW']) dy = -1;
-        if (keys['ArrowDown'] || keys['KeyS']) dy = 1;
-
-        this.x += dx * this.speed;
-        this.y += dy * (this.speed * 0.75);
-
-        this.x = Math.max(cameraX + 30, Math.min(cameraX + canvas.width - 30, this.x));
-        this.y = Math.max(GROUND_MIN_Y, Math.min(GROUND_MAX_Y, this.y));
-
-        // Saltar
-        if ((keys['KeyX'] || keys['KeyK']) && this.z === 0) {
-          this.vz = 12;
-        }
-
-        // Atacar
-        if ((keys['KeyZ'] || keys['KeyJ']) && this.attackTimer === 0) {
-          this.attackTimer = 18;
-          this.performAttack(20, 65, false);
-        }
-
-        // Golpe Especial
-        if ((keys['KeyC'] || keys['KeyL']) && this.attackTimer === 0 && this.hp > 15) {
-          this.attackTimer = 28;
-          this.hp -= 10;
-          updateHUD();
-          this.performAttack(45, 110, true);
-        }
-      }
-
-      performAttack(dmg, range, isSpecial) {
-        spawnParticle(this.x + this.facing * 45, this.y - 45 - this.z, isSpecial ? '#ffeb3b' : '#fff', isSpecial ? 14 : 6);
-        enemies.forEach(en => {
-          const distX = (en.x - this.x) * this.facing;
-          const distY = Math.abs(en.y - this.y);
-          if (distX > -15 && distX < range && distY < 32 && Math.abs(en.z - this.z) < 40) {
-            en.hp -= dmg;
-            en.x += this.facing * (isSpecial ? 40 : 18);
-            en.hitCooldown = 15;
-            spawnParticle(en.x, en.y - 45, '#ff1744', 8);
-            if (en.hp <= 0) {
-              score += en.type === 'dino' ? 300 : 150;
-              if (Math.random() < 0.35) {
-                items.push({ x: en.x, y: en.y, heal: 30 });
-              }
-            }
-          }
-        });
-        enemies = enemies.filter(en => en.hp > 0);
-        updateHUD();
-      }
-
-      draw() {
-        this.drawShadow();
-        const drawX = this.x - cameraX;
-        const drawY = this.y - this.z;
-
-        // Pernas (calças de ganga)
-        ctx.fillStyle = '#1565c0';
-        ctx.fillRect(drawX - 14, drawY - 40, 12, 40);
-        ctx.fillRect(drawX + 2, drawY - 40, 12, 40);
-
-        // Tronco (casaco branco/azul)
-        ctx.fillStyle = this.hitCooldown > 0 ? '#ff5252' : '#eceff1';
-        ctx.fillRect(drawX - 18, drawY - 72, 36, 34);
-
-        // Cabeça
-        ctx.fillStyle = '#ffcc80';
-        ctx.fillRect(drawX - 10, drawY - 90, 20, 18);
-
-        // Cabelo
-        ctx.fillStyle = '#4e342e';
-        ctx.fillRect(drawX - 11, drawY - 93, 22, 7);
-
-        // Soco / Ataque
-        if (this.attackTimer > 8) {
-          ctx.fillStyle = '#ffeb3b';
-          const punchX = this.facing === 1 ? drawX + 18 : drawX - 58;
-          ctx.fillRect(punchX, drawY - 65, 40, 14);
-        }
-      }
-    }
-
-    class Enemy extends Entity {
-      constructor(x, y, type) {
-        if (type === 'dino') {
-          super(x, y, 75, 75, 90, 2.3, '#2e7d32');
-        } else {
-          super(x, y, 42, 82, 45, 1.8, '#d84315');
-        }
-        this.type = type;
-        this.aiTimer = 0;
-      }
-
-      update() {
-        this.updatePhysics();
-        const dx = player.x - this.x;
-        const dy = player.y - this.y;
-        this.facing = dx >= 0 ? 1 : -1;
-
-        if (this.hitCooldown === 0) {
-          if (Math.abs(dx) > 52) {
-            this.x += Math.sign(dx) * this.speed;
-          }
-          if (Math.abs(dy) > 12) {
-            this.y += Math.sign(dy) * (this.speed * 0.65);
-          }
-
-          if (Math.abs(dx) <= 56 && Math.abs(dy) <= 18 && this.attackTimer === 0) {
-            this.attackTimer = 45;
-            if (player.hitCooldown === 0 && player.z < 20) {
-              player.hp = Math.max(0, player.hp - (this.type === 'dino' ? 14 : 8));
-              player.hitCooldown = 25;
-              spawnParticle(player.x, player.y - 45, '#ff1744', 6);
-              updateHUD();
-              if (player.hp <= 0) endGame();
-            }
-          }
-        }
-      }
-
-      draw() {
-        this.drawShadow();
-        const drawX = this.x - cameraX;
-        const drawY = this.y - this.z;
-
-        if (this.type === 'dino') {
-          // Velociraptor / Dinossauro
-          ctx.fillStyle = this.hitCooldown > 0 ? '#fff' : '#388e3c';
-          ctx.fillRect(drawX - 30, drawY - 55, 60, 35);
-          // Cabeça
-          const headX = this.facing === 1 ? drawX + 20 : drawX - 48;
-          ctx.fillRect(headX, drawY - 72, 28, 22);
-          // Olho
-          ctx.fillStyle = '#ffeb3b';
-          ctx.fillRect(this.facing === 1 ? headX + 18 : headX + 4, drawY - 68, 5, 5);
-          // Cauda
-          ctx.fillStyle = '#2e7d32';
-          const tailX = this.facing === 1 ? drawX - 55 : drawX + 30;
-          ctx.fillRect(tailX, drawY - 48, 25, 12);
-          // Patas
-          ctx.fillRect(drawX - 18, drawY - 20, 10, 20);
-          ctx.fillRect(drawX + 8, drawY - 20, 10, 20);
-        } else {
-          // Caçador Furtivo
-          ctx.fillStyle = '#37474f';
-          ctx.fillRect(drawX - 14, drawY - 38, 12, 38);
-          ctx.fillRect(drawX + 2, drawY - 38, 12, 38);
-          ctx.fillStyle = this.hitCooldown > 0 ? '#fff' : '#d84315';
-          ctx.fillRect(drawX - 17, drawY - 70, 34, 32);
-          ctx.fillStyle = '#d7ccc8';
-          ctx.fillRect(drawX - 9, drawY - 86, 18, 16);
-          // Bandana
-          ctx.fillStyle = '#b71c1c';
-          ctx.fillRect(drawX - 10, drawY - 84, 20, 5);
-        }
-      }
-    }
-
-    let player = new Player();
-
-    function spawnParticle(x, y, color, count) {
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x, y,
-          vx: (Math.random() - 0.5) * 8,
-          vy: (Math.random() - 0.5) * 8,
-          life: 15,
-          color
-        });
-      }
-    }
-
-    function spawnWave(num) {
-      enemies = [];
-      const count = 2 + num;
-      for (let i = 0; i < count; i++) {
-        const type = (i % 2 === 1 && num >= 2) || i === count - 1 ? 'dino' : 'hunter';
-        const side = i % 2 === 0 ? cameraX + canvas.width + 60 + i * 70 : cameraX - 60 - i * 50;
-        const y = GROUND_MIN_Y + Math.random() * (GROUND_MAX_Y - GROUND_MIN_Y);
-        enemies.push(new Enemy(side, y, type));
-      }
-    }
-
-    function updateHUD() {
-      hpBar.style.width = `${(player.hp / player.maxHp) * 100}%`;
-      scoreEl.textContent = score;
-      waveEl.textContent = wave;
-    }
-
-    function drawBackground() {
-      // Céu pós-apocalíptico
-      const grad = ctx.createLinearGradient(0, 0, 0, GROUND_MIN_Y);
-      grad.addColorStop(0, '#1a237e');
-      grad.addColorStop(1, '#e65100');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, GROUND_MIN_Y);
-
-      // Edifícios em ruínas (Parallax)
-      ctx.fillStyle = '#263238';
-      for (let i = 0; i < 12; i++) {
-        const bx = ((i * 180) - (cameraX * 0.4) % 180) - 90;
-        const bh = 90 + (i % 3) * 40;
-        ctx.fillRect(bx, GROUND_MIN_Y - bh, 120, bh);
-      }
-
-      // Estrada / Asfalto
-      ctx.fillStyle = '#424242';
-      ctx.fillRect(0, GROUND_MIN_Y, canvas.width, canvas.height - GROUND_MIN_Y);
-
-      // Linhas da estrada
-      ctx.fillStyle = '#fbc02d';
-      for (let i = 0; i < 10; i++) {
-        const lx = ((i * 140) - (cameraX % 140));
-        ctx.fillRect(lx, 345, 70, 6);
-      }
-
-      // Cadillac Clássico estacionado no fundo
-      const carX = 280 - (cameraX * 0.85) % 1400;
-      if (carX > -200 && carX < canvas.width + 200) {
-        ctx.fillStyle = '#c62828';
-        ctx.fillRect(carX, GROUND_MIN_Y - 32, 140, 26);
-        ctx.fillStyle = '#90caf9';
-        ctx.fillRect(carX + 35, GROUND_MIN_Y - 48, 65, 18);
-        ctx.fillStyle = '#111';
-        ctx.beginPath();
-        ctx.arc(carX + 30, GROUND_MIN_Y - 6, 12, 0, Math.PI * 2);
-        ctx.arc(carX + 110, GROUND_MIN_Y - 6, 12, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    function loop() {
-      if (!gameRunning) return;
-
-      player.update();
-      enemies.forEach(en => en.update());
-
-      // Avançar câmara quando não há inimigos
-      if (enemies.length === 0) {
-        goArrow.style.display = 'block';
-        if (player.x > cameraX + canvas.width * 0.6) {
-          cameraX += 4;
-        }
-        if (cameraX >= wave * 600) {
-          wave++;
-          goArrow.style.display = 'none';
-          updateHUD();
-          spawnWave(wave);
-        }
+    btnFs.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        stage.requestFullscreen?.().catch(() => {});
       } else {
-        goArrow.style.display = 'none';
+        document.exitFullscreen?.().catch(() => {});
       }
+    });
 
-      // Apanhar itens de cura (Churrasco / Carne)
-      items = items.filter(item => {
-        if (Math.abs(player.x - item.x) < 35 && Math.abs(player.y - item.y) < 25) {
-          player.hp = Math.min(player.maxHp, player.hp + item.heal);
-          score += 100;
-          updateHUD();
-          return false;
-        }
-        return true;
-      });
-
-      // Renderização
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawBackground();
-
-      // Desenhar itens
-      items.forEach(item => {
-        ctx.fillStyle = '#8d6e63';
-        ctx.fillRect(item.x - cameraX - 12, item.y - 14, 24, 12);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(item.x - cameraX - 16, item.y - 11, 32, 6);
-      });
-
-      // Ordenar profundidade (Y-sorting)
-      const renderList = [player, ...enemies].sort((a, b) => a.y - b.y);
-      renderList.forEach(ent => ent.draw());
-
-      // Partículas
-      particles.forEach(p => {
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x - cameraX, p.y, 6, 6);
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life--;
-      });
-      particles = particles.filter(p => p.life > 0);
-
-      requestAnimationFrame(loop);
+    function dispatchKey(code, type) {
+      window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
     }
 
-    function startGame() {
-      score = 0;
-      wave = 1;
-      cameraX = 0;
-      items = [];
-      particles = [];
-      player = new Player();
-      updateHUD();
-      spawnWave(wave);
-      overlay.style.display = 'none';
-      gameRunning = true;
-      loop();
-    }
-
-    function endGame() {
-      gameRunning = false;
-      overlayTitle.textContent = 'GAME OVER';
-      overlayDesc.textContent = `Pontuação Final: ${score} pontos (Fase ${wave})`;
-      startBtn.textContent = 'CONTINUE?';
-      overlay.style.display = 'flex';
-    }
-
-    startBtn.addEventListener('click', startGame);
+    document.querySelectorAll('[data-key]').forEach((btn) => {
+      const code = btn.getAttribute('data-key');
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        dispatchKey(code, 'keydown');
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+        btn.addEventListener(ev, () => dispatchKey(code, 'keyup'));
+      });
+    });
   </script>
 </body>
 </html>
