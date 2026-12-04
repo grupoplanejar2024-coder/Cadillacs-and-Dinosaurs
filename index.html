@@ -1,221 +1,102 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cadillacs and Dinosaurs - Kubo Touch</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: manipulation;
-        }
-
-        body {
-            background: radial-gradient(circle at center, #1f1610 0%, #0a0806 100%);
-            color: #fff;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            height: 100dvh;
-            width: 100vw;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Tela Inicial */
-        #start-screen {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 100%;
-            padding: 20px;
-            z-index: 10;
-            background: radial-gradient(circle at center, rgba(45, 25, 10, 0.9) 0%, rgba(10, 8, 6, 0.98) 100%);
-        }
-
-        .brand-tag {
-            font-size: 12px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: #f59e0b;
-            margin-bottom: 16px;
-            font-weight: 700;
-        }
-
-        /* Capa 3D Interativa */
-        .cover-container {
-            perspective: 1000px;
-            margin-bottom: 24px;
-        }
-
-        .game-cover {
-            width: 240px;
-            height: 310px;
-            border-radius: 12px;
-            object-fit: cover;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 158, 11, 0.3);
-            border: 2px solid rgba(245, 158, 11, 0.5);
-            transition: transform 0.1s ease-out;
-            transform-style: preserve-3d;
-        }
-
-        h1 {
-            font-size: 22px;
-            text-align: center;
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #fef3c7;
-            text-shadow: 0 2px 10px rgba(245, 158, 11, 0.5);
-        }
-
-        .subtitle {
-            font-size: 13px;
-            color: #a8a29e;
-            margin-bottom: 28px;
-        }
-
-        #play-btn {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: #111;
-            border: none;
-            padding: 16px 48px;
-            font-size: 18px;
-            font-weight: 800;
-            border-radius: 50px;
-            cursor: pointer;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
-            transition: transform 0.15s, box-shadow 0.15s;
-        }
-
-        #play-btn:active {
-            transform: scale(0.95);
-        }
-
-        /* Área do Emulador */
-        #game-wrapper {
-            display: none;
-            width: 100%;
-            height: 100%;
-            position: relative;
-        }
-
-        #game {
-            width: 100%;
-            height: 100%;
-        }
-
-        /* Dica de Ficha / Start */
-        .arcade-tip {
-            position: absolute;
-            top: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.65);
-            color: #fbbf24;
-            font-size: 11px;
-            padding: 4px 12px;
-            border-radius: 20px;
-            border: 1px solid rgba(251, 191, 36, 0.3);
-            z-index: 20;
-            pointer-events: none;
-            white-space: nowrap;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cadillacs and Dinosaurs — Kubo Touch</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d0f14;
+      color: #f4f6fb;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 18px;
+    }
+    .cover-wrap {
+      perspective: 900px;
+      width: 240px;
+      max-width: 75vw;
+    }
+    .cover {
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      transition: transform 0.15s ease-out;
+      display: block;
+    }
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn-play {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #game-container {
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 4 / 3;
+      display: none;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
 </head>
 <body>
+  <div class="cover-wrap" id="coverWrap">
+    <img src="Cadillacs and Dinosaurs.jpg" alt="Cadillacs and Dinosaurs" class="cover" id="coverImg" />
+  </div>
+  <h1 class="title">Cadillacs and Dinosaurs</h1>
+  <button class="btn-play" id="playBtn" type="button">Iniciar jogo</button>
+  <div id="game-container"></div>
 
-    <!-- Tela de Capa -->
-    <div id="start-screen">
-        <div class="brand-tag">KUBO TOUCH • ARCADE</div>
-        
-        <div class="cover-container" id="tilt-area">
-            <img src="cadillacs and dinosaurs.png" alt="Cadillacs and Dinosaurs" class="game-cover" id="cover-img">
-        </div>
+  <script>
+    const coverWrap = document.getElementById('coverWrap');
+    const coverImg = document.getElementById('coverImg');
+    const playBtn = document.getElementById('playBtn');
+    const gameContainer = document.getElementById('game-container');
 
-        <h1>Cadillacs and Dinosaurs</h1>
-        <div class="subtitle">Capcom CPS-1 • Edição Colecionador</div>
+    coverWrap.addEventListener('pointermove', (e) => {
+      const rect = coverWrap.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      coverImg.style.transform = `rotateY(${x * 24}deg) rotateX(${-y * 24}deg)`;
+    });
 
-        <button id="play-btn">▶ Jogar Agora</button>
-    </div>
+    coverWrap.addEventListener('pointerleave', () => {
+      coverImg.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
 
-    <!-- Container do Emulador -->
-    <div id="game-wrapper">
-        <div class="arcade-tip">Use SELECT para inserir ficha e START para iniciar</div>
-        <div id="game"></div>
-    </div>
+    playBtn.addEventListener('click', () => {
+      coverWrap.style.display = 'none';
+      playBtn.style.display = 'none';
+      gameContainer.style.display = 'block';
 
-    <script>
-        // Efeito 3D na capa (Toque e Mouse)
-        const cover = document.getElementById('cover-img');
-        const tiltArea = document.getElementById('tilt-area');
+      window.EJS_player = '#game-container';
+      window.EJS_core = 'arcade';
+      window.EJS_gameName = 'Cadillacs and Dinosaurs';
+      window.EJS_gameUrl = 'CADILLACS DINO 2P 2.60';
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_startOnLoaded = true;
 
-        function handleTilt(x, y) {
-            const rect = tiltArea.getBoundingClientRect();
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
-            const rotateX = ((y - centerY) / (rect.height / 2)) * -15;
-            const rotateY = ((x - centerX) / (rect.width / 2)) * 15;
-            cover.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-        }
-
-        tiltArea.addEventListener('mousemove', (e) => handleTilt(e.clientX, e.clientY));
-        tiltArea.addEventListener('touchmove', (e) => {
-            if (e.touches.length > 0) {
-                handleTilt(e.touches[0].clientX, e.touches[0].clientY);
-            }
-        }, { passive: true });
-
-        function resetTilt() {
-            cover.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        }
-        tiltArea.addEventListener('mouseleave', resetTilt);
-        tiltArea.addEventListener('touchend', resetTilt);
-
-        // Inicialização do EmulatorJS
-        document.getElementById('play-btn').addEventListener('click', () => {
-            document.getElementById('start-screen').style.display = 'none';
-            document.getElementById('game-wrapper').style.display = 'block';
-
-            // Tenta colocar em tela cheia no celular
-            if (document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(() => {});
-            }
-
-            // Configurações do EmulatorJS para Arcade (CPS-1 / FBNeo)
-            window.EJS_player = '#game';
-            window.EJS_core = 'fbneo';
-            window.EJS_gameName = 'Cadillacs and Dinosaurs';
-            window.EJS_gameUrl = 'dino.zip';
-            window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-            window.EJS_startOnLoaded = true;
-            window.EJS_color = '#f59e0b';
-            window.EJS_backgroundImage = 'cadillacs and dinosaurs.png';
-            window.EJS_backgroundBlur = true;
-
-            // Controles virtuais grandes e responsivos na tela
-            window.EJS_VirtualGamepadSettings = [
-                { type: 'dpad', location: 'left', left: '15px', bottom: '20px', size: 130 },
-                { type: 'button', text: 'SOCO', id: 'b', location: 'right', right: '95px', bottom: '25px', fontSize: 14, size: 65 },
-                { type: 'button', text: 'PULO', id: 'a', location: 'right', right: '20px', bottom: '55px', fontSize: 14, size: 65 },
-                { type: 'button', text: 'FICHA', id: 'select', location: 'top', left: '20px', top: '35px', fontSize: 12, width: 70, height: 35 },
-                { type: 'button', text: 'START', id: 'start', location: 'top', right: '20px', top: '35px', fontSize: 12, width: 70, height: 35 }
-            ];
-
-            // Carrega o motor do emulador
-            const script = document.createElement('script');
-            script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
-            document.body.appendChild(script);
-        });
-    </script>
+      const script = document.createElement('script');
+      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(script);
+    });
+  </script>
 </body>
 </html>
