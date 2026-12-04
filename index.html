@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kubo Touch — Jogo no EmulatorJS</title>
+  <title>Cadillacs and Dinosaurs — Kubo Touch</title>
   <style>
     * {
       box-sizing: border-box;
@@ -43,12 +43,9 @@
     .top-bar h1 {
       font-size: 1rem;
       font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .btn-fs {
+    .btn {
       background: #1e2436;
       color: #ffffff;
       border: 1px solid #354061;
@@ -56,11 +53,14 @@
       padding: 8px 14px;
       font-size: 0.9rem;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .btn-fs:active {
-      transform: scale(0.97);
+    .btn-play {
+      background: #e11d48;
+      border-color: #fb7185;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
     }
 
     #game-wrapper {
@@ -80,48 +80,58 @@
       height: 100%;
     }
 
-    .hint {
-      font-size: 0.8rem;
-      color: #9aa4bf;
-      text-align: center;
+    .cover-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .cover-overlay img {
+      max-width: min(280px, 70%);
+      max-height: 55%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .cover-overlay.hidden {
+      display: none;
     }
   </style>
 </head>
 <body>
   <main class="player-shell">
     <div class="top-bar">
-      <h1 id="game-title">Título do Jogo</h1>
-      <button id="btn-fullscreen" class="btn-fs" type="button">Ecrã inteiro</button>
+      <h1 id="game-title">Cadillacs and Dinosaurs</h1>
+      <button id="btn-fullscreen" class="btn" type="button">Ecrã inteiro</button>
     </div>
 
     <div id="game-wrapper">
+      <div id="cover-screen" class="cover-overlay">
+        <img src="./cadillacs%20and%20dinosaurs.png" alt="Capa de Cadillacs and Dinosaurs" />
+        <button id="btn-start" class="btn btn-play" type="button">Iniciar Jogo</button>
+      </div>
       <div id="game"></div>
     </div>
-
-    <p class="hint">No telemóvel, use o comando virtual na tela ou gire o aparelho para melhor enquadramento.</p>
   </main>
 
   <script>
-    // 1. Configure o sistema (ex.: "snes", "segaMD", "nes", "gba", "psx", "n64") e o caminho da ROM
-    window.EJS_player = '#game';
-    window.EJS_core = 'snes';
-    window.EJS_gameName = 'Nome do Jogo';
-    window.EJS_gameUrl = './roms/jogo.smc';
+    const gameTitle = 'Cadillacs and Dinosaurs';
+    // Ajuste para o nome exato do arquivo da ROM na raiz do repositório
+    const romFileName = 'Cadillacs and Dinosaurs (Beta 3) - [snesforever.com].smc';
 
-    // 2. Caminho dos arquivos do EmulatorJS (CDN ou hospedagem local em ./emulatorjs/data/)
-    window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-
-    // 3. Ajustes úteis para mobile e carregamento rápido
-    window.EJS_startOnLoaded = false;
-    window.EJS_fullscreenOnLoad = false;
-    window.EJS_language = 'pt-PT';
-
-    // Se o seu sistema precisar de BIOS (ex.: PS1), aponte aqui:
-    // window.EJS_biosUrl = './bios/scph1001.bin';
-
-    document.getElementById('game-title').textContent = window.EJS_gameName;
+    document.getElementById('game-title').textContent = gameTitle;
 
     const wrapper = document.getElementById('game-wrapper');
+    const coverScreen = document.getElementById('cover-screen');
+    const btnStart = document.getElementById('btn-start');
     const btnFs = document.getElementById('btn-fullscreen');
 
     btnFs.addEventListener('click', () => {
@@ -131,9 +141,22 @@
         document.exitFullscreen?.().catch(() => {});
       }
     });
-  </script>
 
-  <!-- Carrega o script principal do EmulatorJS após definir as variáveis EJS_* -->
-  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+    btnStart.addEventListener('click', () => {
+      coverScreen.classList.add('hidden');
+
+      window.EJS_player = '#game';
+      window.EJS_core = 'snes';
+      window.EJS_gameName = gameTitle;
+      window.EJS_gameUrl = './' + encodeURIComponent(romFileName);
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_startOnLoaded = true;
+      window.EJS_language = 'pt-PT';
+
+      const loaderScript = document.createElement('script');
+      loaderScript.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(loaderScript);
+    });
+  </script>
 </body>
 </html>
