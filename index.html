@@ -3,112 +3,137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kubo Touch — Página do Jogo</title>
+  <title>Kubo Touch — Jogo no EmulatorJS</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background: #0f1117;
+      background: #0c0e14;
       color: #f4f6fb;
       font-family: system-ui, -apple-system, sans-serif;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 16px;
-      gap: 16px;
+      justify-content: center;
+      padding: 12px;
+      gap: 12px;
+      overscroll-behavior: none;
     }
-    header {
+
+    .player-shell {
       width: 100%;
-      max-width: 900px;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
-    .game-stage {
+
+    .top-bar h1 {
+      font-size: 1rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-fs {
+      background: #1e2436;
+      color: #ffffff;
+      border: 1px solid #354061;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-fs:active {
+      transform: scale(0.97);
+    }
+
+    #game-wrapper {
       width: 100%;
-      max-width: 900px;
       aspect-ratio: 4 / 3;
-      background: #000;
-      border: 1px solid #262b3d;
+      max-height: 75dvh;
+      background: #000000;
+      border: 1px solid #252c42;
       border-radius: 12px;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative;
       touch-action: none;
     }
-    .controls {
+
+    #game {
       width: 100%;
-      max-width: 900px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: space-between;
+      height: 100%;
     }
-    button {
-      background: #22273a;
-      color: #fff;
-      border: 1px solid #373f5e;
-      border-radius: 10px;
-      padding: 12px 18px;
-      font-size: 1rem;
-      cursor: pointer;
+
+    .hint {
+      font-size: 0.8rem;
+      color: #9aa4bf;
+      text-align: center;
     }
-    button:active { transform: scale(0.98); }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Título do Jogo</h1>
-    <button id="btn-fullscreen" type="button">Ecrã inteiro</button>
-  </header>
+  <main class="player-shell">
+    <div class="top-bar">
+      <h1 id="game-title">Título do Jogo</h1>
+      <button id="btn-fullscreen" class="btn-fs" type="button">Ecrã inteiro</button>
+    </div>
 
-  <main class="game-stage" id="game-container">
-    <!-- Ligue aqui o canvas ou o contentor do seu motor/emulador web -->
-    <p id="status-msg">Aguardando ligação do motor/arquivos do jogo...</p>
+    <div id="game-wrapper">
+      <div id="game"></div>
+    </div>
+
+    <p class="hint">No telemóvel, use o comando virtual na tela ou gire o aparelho para melhor enquadramento.</p>
   </main>
 
-  <section class="controls" aria-label="Controlos">
-    <div>
-      <button type="button" data-key="ArrowLeft">◀</button>
-      <button type="button" data-key="ArrowRight">▶</button>
-      <button type="button" data-key="ArrowUp">▲</button>
-      <button type="button" data-key="ArrowDown">▼</button>
-    </div>
-    <div>
-      <button type="button" data-key="KeyZ">A</button>
-      <button type="button" data-key="KeyX">B</button>
-      <button type="button" data-key="Enter">Start</button>
-    </div>
-  </section>
-
   <script>
-    const stage = document.getElementById('game-container');
+    // 1. Configure o sistema (ex.: "snes", "segaMD", "nes", "gba", "psx", "n64") e o caminho da ROM
+    window.EJS_player = '#game';
+    window.EJS_core = 'snes';
+    window.EJS_gameName = 'Nome do Jogo';
+    window.EJS_gameUrl = './roms/jogo.smc';
+
+    // 2. Caminho dos arquivos do EmulatorJS (CDN ou hospedagem local em ./emulatorjs/data/)
+    window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+
+    // 3. Ajustes úteis para mobile e carregamento rápido
+    window.EJS_startOnLoaded = false;
+    window.EJS_fullscreenOnLoad = false;
+    window.EJS_language = 'pt-PT';
+
+    // Se o seu sistema precisar de BIOS (ex.: PS1), aponte aqui:
+    // window.EJS_biosUrl = './bios/scph1001.bin';
+
+    document.getElementById('game-title').textContent = window.EJS_gameName;
+
+    const wrapper = document.getElementById('game-wrapper');
     const btnFs = document.getElementById('btn-fullscreen');
 
     btnFs.addEventListener('click', () => {
       if (!document.fullscreenElement) {
-        stage.requestFullscreen?.().catch(() => {});
+        wrapper.requestFullscreen?.().catch(() => {});
       } else {
         document.exitFullscreen?.().catch(() => {});
       }
     });
-
-    function dispatchKey(code, type) {
-      window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
-    }
-
-    document.querySelectorAll('[data-key]').forEach((btn) => {
-      const code = btn.getAttribute('data-key');
-      btn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        dispatchKey(code, 'keydown');
-      });
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
-        btn.addEventListener(ev, () => dispatchKey(code, 'keyup'));
-      });
-    });
   </script>
+
+  <!-- Carrega o script principal do EmulatorJS após definir as variáveis EJS_* -->
+  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 </body>
 </html>
